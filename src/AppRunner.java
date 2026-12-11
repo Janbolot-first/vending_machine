@@ -2,6 +2,9 @@ import enums.ActionLetter;
 import model.*;
 import util.UniversalArray;
 import util.UniversalArrayImpl;
+import util.CardAcceptor;
+import util.CoinAcceptor;
+import util.PaymentAcceptor;
 
 import java.util.Scanner;
 
@@ -9,7 +12,7 @@ public class AppRunner {
 
     private final UniversalArray<Product> products = new UniversalArrayImpl<>();
 
-    private final CoinAcceptor coinAcceptor;
+    private PaymentAcceptor paymentAcceptor;
 
     private static boolean isExit = false;
 
@@ -22,7 +25,7 @@ public class AppRunner {
                 new Mars(ActionLetter.F, 80),
                 new Pistachios(ActionLetter.G, 130)
         });
-        coinAcceptor = new CoinAcceptor(100);
+        paymentAcceptor = new CoinAcceptor(100);
     }
 
     public static void run() {
