@@ -39,7 +39,7 @@ public class AppRunner {
         print("В автомате доступны:");
         showProducts(products);
 
-        print("Монет на сумму: " + coinAcceptor.getAmount());
+        print("Монет на сумму: " + paymentAcceptor.getAmount());
 
         UniversalArray<Product> allowProducts = new UniversalArrayImpl<>();
         allowProducts.addAll(getAllowedProducts().toArray());
@@ -50,7 +50,7 @@ public class AppRunner {
     private UniversalArray<Product> getAllowedProducts() {
         UniversalArray<Product> allowProducts = new UniversalArrayImpl<>();
         for (int i = 0; i < products.size(); i++) {
-            if (coinAcceptor.getAmount() >= products.get(i).getPrice()) {
+            if (paymentAcceptor.getAmount() >= products.get(i).getPrice()) {
                 allowProducts.add(products.get(i));
             }
         }
@@ -60,18 +60,32 @@ public class AppRunner {
     private void chooseAction(UniversalArray<Product> products) {
         print(" a - Пополнить баланс");
         showActions(products);
+        print(" m - Монетоприемник");
+        print(" c - Картоприемник");
         print(" h - Выйти");
         String action = fromConsole().substring(0, 1);
+
         if ("a".equalsIgnoreCase(action)) {
-            coinAcceptor.setAmount(coinAcceptor.getAmount() + 10);
-            print("Вы пополнили баланс на 10");
+            paymentAcceptor.topUp();
             return;
         }
+        if ("m".equalsIgnoreCase(action)) {
+            paymentAcceptor = new CoinAcceptor(paymentAcceptor.getAmount());
+            print("Включен монетоприемник");
+            return;
+        }
+        if ("c".equalsIgnoreCase(action)) {
+            paymentAcceptor = new CardAcceptor(paymentAcceptor.getAmount());
+            print("Включен картоприемник");
+            return;
+        }
+
         try {
             for (int i = 0; i < products.size(); i++) {
-                if (products.get(i).getActionLetter().equals(ActionLetter.valueOf(action.toUpperCase()))) {
-                    coinAcceptor.setAmount(coinAcceptor.getAmount() - products.get(i).getPrice());
-                    print("Вы купили " + products.get(i).getName());
+                Product p = products.get(i);
+                if (p.getActionLetter().getValue().equalsIgnoreCase(action)) {
+                    paymentAcceptor.setAmount(paymentAcceptor.getAmount() - p.getPrice());
+                    print("Вы купили " + p.getName());
                     break;
                 }
             }
@@ -79,12 +93,10 @@ public class AppRunner {
             if ("h".equalsIgnoreCase(action)) {
                 isExit = true;
             } else {
-                print("Недопустимая буква. Попрбуйте еще раз.");
+                print("Недопустимая буква. Попробуйте еще раз.");
                 chooseAction(products);
             }
         }
-
-
     }
 
     private void showActions(UniversalArray<Product> products) {
