@@ -30,3 +30,5 @@ public class CoinAcceptor implements PaymentAcceptor {
       } else {
         System.out.println("Сумма должна быть больше 0");
       }
+  }
+}
